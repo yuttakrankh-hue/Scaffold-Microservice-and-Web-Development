@@ -1,0 +1,4 @@
+[
+  { "id": "water", "name": "น้ำ", "unitPriceSatang": 700 },
+  { "id": "snack", "name": "ขนม", "unitPriceSatang": 2000 }
+]
