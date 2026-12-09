@@ -25,4 +25,4 @@ Status: PROPOSED — local teaching fixture only
 
 เป็นข้อเสนอ demo เท่านั้น ยังไม่ได้รับรอง ไม่ใช่ระบบ login จริง และไม่มีการส่ง contract นี้ให้ Web ใช้
 
-**อธิบายว่าข้อมูลสมมติและ PROPOSED ไม่ใช่หลักฐานว่าระบบทำงานจริง** 
+ 
