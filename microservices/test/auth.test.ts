@@ -16,7 +16,7 @@ function request(path: string, cookie?: string) {
 
 
 test('rejects a request without a session', async () => {
-  const response = await request('/api/v1/week7/demo/resources');
+  const response = await request('/api/v1/week7/demo/product');
   expect(response.status).toBe(401);
   expect(await response.json()).toEqual({
     error: { code: 'UNAUTHENTICATED' }
@@ -25,7 +25,7 @@ test('rejects a request without a session', async () => {
 
 test('rejects an unknown session', async () => {
   const response = await request(
-    '/api/v1/week7/demo/resources',
+    '/api/v1/week7/demo/product',
     'demo_session=unknown'
   );
   expect(response.status).toBe(401);
@@ -36,7 +36,7 @@ test('rejects an unknown session', async () => {
 
 test('allows buyer resources but denies admin audit', async () => {
   const cookie = 'demo_session=week7-test-buyer';
-  const resources = await request('/api/v1/week7/demo/resources', cookie);
+  const resources = await request('/api/v1/week7/demo/product', cookie);
   const audit = await request('/api/v1/week7/demo/admin/audit', cookie);
   expect(resources.status).toBe(200);
   expect(await resources.json()).toEqual({
