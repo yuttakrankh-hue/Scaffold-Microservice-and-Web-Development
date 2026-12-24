@@ -67,9 +67,3 @@
   3. ตรวจสอบขอบเขตข้อมูลที่ client ส่ง (`productId`, `quantity` เท่านั้น; ไม่อาศัยราคาหรือ `ownerId` จาก browser) และยืนยันผ่านการเปลี่ยน base URL/adapter ใน API client โดยไม่ต้องแก้โครงสร้างฟอร์มใน page
   4. หมายเหตุข้อแตกต่างที่ต้องตกลงก่อน changeover: ขอบเขตจำนวน (`Web mock` ปัจจุบันใช้ `1–99` ส่วนกฎ `microservices/src/orders.ts` เดิมใช้ `1–5`), รูปแบบชื่อ field ราคา (`unitPriceSatang`/`totalSatang` vs `unitPriceCents`/`totalCents`) และชื่อสถานะ (`placed` vs `pending`)
 
-# Checklist ทบทวนแผน
-- [x] ระบุหน้าที่ของ Page, API client, Web mock และเจ้าของ state ครบถ้วน
-- [x] ระบุ request body (`productId`, `quantity` เท่านั้น) และรูปแบบ response/ข้อผิดพลาดตาม `week8-web-mock-v1`
-- [x] ระบุเหตุผลที่ยังไม่แยก Component เพิ่ม
-- [x] ระบุ acceptance cases ครบทุกกรณีพร้อมข้อมูลเข้า การส่ง request และผลที่คาดบนหน้าจอ
-- [x] ระบุสถานะ contract จริงและหลักฐานที่ต้องมีก่อน changeover
