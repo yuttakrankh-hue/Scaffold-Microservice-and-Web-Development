@@ -1,16 +1,17 @@
 <script lang="ts">
   import { tick } from 'svelte';
   import {
+    WEEK9_ORDERS_MOCK_PATH,
+    submitOrder
+  } from '../../lib/api/week9OrdersClient';
+  import {
     MOCK_PRODUCT_OPTIONS,
     ORDER_QUANTITY_MAX,
     ORDER_QUANTITY_MIN,
     WEEK8_MOCK_CONTRACT_VERSION,
     formatBahtFromSatang,
     formatSatang,
-    isMockOrderErrorResponse,
-    isMockOrderResponse,
     validateOrderFormInput,
-    type CreateMockOrderRequest,
     type MockOrderResponse,
     type OrderFieldErrors
   } from '../../lib/week8/mockCatalog';
@@ -22,8 +23,6 @@
     | 'validation-error'
     | 'http-error'
     | 'network-error';
-
-  const ORDER_API_PATH = '/api/week8/orders';
 
   let productId = $state('');
   let quantityInput = $state('1');
@@ -73,77 +72,30 @@
       return;
     }
 
-    // Browser sends productId and quantity only (never price, total, ownerId, or status).
-    const requestBody: CreateMockOrderRequest = {
-      productId: validation.data.productId,
-      quantity: validation.data.quantity
-    };
-
     status = 'pending';
 
-    try {
-      const response = await fetch(ORDER_API_PATH, {
-        method: 'POST',
-        headers: {
-          'content-type': 'application/json'
-        },
-        body: JSON.stringify(requestBody)
-      });
+    const result = await submitOrder({
+      productId: validation.data.productId,
+      quantity: validation.data.quantity
+    });
 
-      if (response.status === 422) {
-        let payload: unknown = null;
-        try {
-          payload = await response.json();
-        } catch {
-          payload = null;
-        }
-
-        status = 'validation-error';
-        if (isMockOrderErrorResponse(payload)) {
-          fieldErrors = payload.fieldErrors;
-          errorMessage = payload.message || payload.error;
-        } else {
-          errorMessage = 'ข้อมูลคำสั่งซื้อไม่ถูกต้อง หรือไม่พบสินค้าที่เลือก';
-        }
-        await focusErrorSummary();
-        return;
-      }
-
-      if (!response.ok) {
-        status = 'http-error';
-        if (response.status >= 500) {
-          errorMessage = `เกิดข้อผิดพลาดที่ระบบ กรุณาลองใหม่อีกครั้ง (HTTP ${response.status})`;
-        } else {
-          errorMessage = `ไม่สามารถส่งคำสั่งซื้อได้ (HTTP ${response.status}) กรุณาลองใหม่อีกครั้ง`;
-        }
-        await focusErrorSummary();
-        return;
-      }
-
-      let payload: unknown = null;
-      try {
-        payload = await response.json();
-      } catch {
-        status = 'http-error';
-        errorMessage = 'ข้อมูลตอบกลับจากเซิร์ฟเวอร์ไม่ตรงรูปแบบ กรุณาลองใหม่อีกครั้ง';
-        await focusErrorSummary();
-        return;
-      }
-
-      if (!isMockOrderResponse(payload)) {
-        status = 'http-error';
-        errorMessage = 'ข้อมูลตอบกลับจากเซิร์ฟเวอร์ไม่ตรงรูปแบบ กรุณาลองใหม่อีกครั้ง';
-        await focusErrorSummary();
-        return;
-      }
-
+    if (result.kind === 'success') {
       status = 'success';
-      createdOrder = payload;
-    } catch {
-      status = 'network-error';
-      errorMessage = 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ต';
-      await focusErrorSummary();
+      createdOrder = result.order;
+      return;
     }
+
+    if (result.kind === 'network-error') {
+      status = 'network-error';
+      errorMessage = result.message;
+      await focusErrorSummary();
+      return;
+    }
+
+    status = result.status === 422 ? 'validation-error' : 'http-error';
+    fieldErrors = result.fieldErrors;
+    errorMessage = result.message;
+    await focusErrorSummary();
   }
 </script>
 
@@ -158,7 +110,7 @@
       <h1>สั่งซื้อสินค้าจำลอง</h1>
       <p class="subtitle">
         ส่งเฉพาะ <code>productId</code> และ <code>quantity</code> ไปยัง Web mock
-        <code>POST {ORDER_API_PATH}</code> ไม่เรียก Microservice และไม่บันทึกข้อมูลถาวร
+        <code>POST {WEEK9_ORDERS_MOCK_PATH}</code> ผ่าน API client ไม่เรียก Microservice และไม่บันทึกข้อมูลถาวร
       </p>
     </header>
 
@@ -269,6 +221,18 @@
       <section class="notice success" role="status" aria-live="polite" aria-label="สรุปคำสั่งซื้อ">
         <p class="notice-title">ส่งคำสั่งซื้อสำเร็จ (mock)</p>
         <dl class="summary">
+          <div>
+            <dt>เลขคำสั่งซื้อ</dt>
+            <dd><code>{createdOrder.orderId}</code></dd>
+          </div>
+          <div>
+            <dt>สถานะคำสั่งซื้อ</dt>
+            <dd>{createdOrder.orderStatus}</dd>
+          </div>
+          <div>
+            <dt>สถานะการชำระเงิน</dt>
+            <dd>{createdOrder.paymentStatus}</dd>
+          </div>
           <div>
             <dt>สินค้า</dt>
             <dd>{createdOrder.item.productName} (<code>{createdOrder.item.productId}</code>)</dd>
