@@ -32,7 +32,7 @@ test('sends POST with productId and quantity only and renders 201 summary', asyn
     });
   });
 
-  await page.goto('/week8');
+  await page.goto('/week8', { waitUntil: 'networkidle' });
   await page.getByLabel('สินค้า').selectOption('notebook');
   await page.getByLabel('จำนวน').fill('2');
   await page.getByRole('button', { name: 'ส่งคำสั่งซื้อ' }).click();
@@ -82,7 +82,7 @@ test('shows pending state and disables submit button until client finishes', asy
     });
   });
 
-  await page.goto('/week8');
+  await page.goto('/week8', { waitUntil: 'networkidle' });
   await page.getByLabel('สินค้า').selectOption('notebook');
   await page.getByLabel('จำนวน').fill('1');
   await page.getByRole('button', { name: 'ส่งคำสั่งซื้อ' }).click();
@@ -115,7 +115,7 @@ test('handles 422 HTTP error distinctly and preserves form values', async ({ pag
     });
   });
 
-  await page.goto('/week8');
+  await page.goto('/week8', { waitUntil: 'networkidle' });
   await page.getByLabel('สินค้า').selectOption('notebook');
   await page.getByLabel('จำนวน').fill('3');
   await page.getByRole('button', { name: 'ส่งคำสั่งซื้อ' }).click();
@@ -139,7 +139,7 @@ test('handles 500 HTTP error distinctly and preserves form values', async ({ pag
     });
   });
 
-  await page.goto('/week8');
+  await page.goto('/week8', { waitUntil: 'networkidle' });
   await page.getByLabel('สินค้า').selectOption('notebook');
   await page.getByLabel('จำนวน').fill('4');
   await page.getByRole('button', { name: 'ส่งคำสั่งซื้อ' }).click();
@@ -159,7 +159,7 @@ test('handles route.abort as network error distinctly and preserves form values'
     await route.abort('failed');
   });
 
-  await page.goto('/week8');
+  await page.goto('/week8', { waitUntil: 'networkidle' });
   await page.getByLabel('สินค้า').selectOption('notebook');
   await page.getByLabel('จำนวน').fill('5');
   await page.getByRole('button', { name: 'ส่งคำสั่งซื้อ' }).click();

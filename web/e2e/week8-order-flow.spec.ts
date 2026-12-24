@@ -10,7 +10,7 @@ test('rejects quantity zero before sending', async ({ page }) => {
     }
   });
 
-  await page.goto('/week8');
+  await page.goto('/week8', { waitUntil: 'networkidle' });
   await page.getByLabel('จำนวน').fill('0');
   await page.getByRole('button', { name: 'ส่งคำสั่งซื้อ' }).click();
 
@@ -26,7 +26,7 @@ test('rejects quantity 100 and 1.5 before sending and preserves form values', as
     }
   });
 
-  await page.goto('/week8');
+  await page.goto('/week8', { waitUntil: 'networkidle' });
   await page.getByLabel('สินค้า').selectOption('notebook');
 
   await page.getByLabel('จำนวน').fill('100');
@@ -56,7 +56,7 @@ test('submits productId and quantity only for notebook x 2 and shows mock summar
     }
   });
 
-  await page.goto('/week8');
+  await page.goto('/week8', { waitUntil: 'networkidle' });
   await page.getByLabel('สินค้า').selectOption('notebook');
   await page.getByLabel('จำนวน').fill('2');
   await page.getByRole('button', { name: 'ส่งคำสั่งซื้อ' }).click();
@@ -78,7 +78,7 @@ test('submits productId and quantity only for notebook x 2 and shows mock summar
 });
 
 test('accepts boundary quantities 1 and 99', async ({ page }) => {
-  await page.goto('/week8');
+  await page.goto('/week8', { waitUntil: 'networkidle' });
   await page.getByLabel('สินค้า').selectOption('notebook');
 
   await page.getByLabel('จำนวน').fill('1');
@@ -104,7 +104,7 @@ test('shows pending state and disables submit button while waiting', async ({ pa
     await route.continue();
   });
 
-  await page.goto('/week8');
+  await page.goto('/week8', { waitUntil: 'networkidle' });
   await page.getByLabel('สินค้า').selectOption('notebook');
   await page.getByLabel('จำนวน').fill('2');
   await page.getByRole('button', { name: 'ส่งคำสั่งซื้อ' }).click();
@@ -135,7 +135,7 @@ test('shows validation error on 422 response and preserves form values', async (
     })
   );
 
-  await page.goto('/week8');
+  await page.goto('/week8', { waitUntil: 'networkidle' });
   await page.getByLabel('สินค้า').selectOption('notebook');
   await page.getByLabel('จำนวน').fill('3');
   await page.getByRole('button', { name: 'ส่งคำสั่งซื้อ' }).click();
@@ -154,7 +154,7 @@ test('shows HTTP 500 error and preserves form values', async ({ page }) => {
     route.fulfill({ status: 500, contentType: 'text/plain', body: 'server error' })
   );
 
-  await page.goto('/week8');
+  await page.goto('/week8', { waitUntil: 'networkidle' });
   await page.getByLabel('สินค้า').selectOption('notebook');
   await page.getByLabel('จำนวน').fill('3');
   await page.getByRole('button', { name: 'ส่งคำสั่งซื้อ' }).click();
@@ -170,7 +170,7 @@ test('shows HTTP 500 error and preserves form values', async ({ page }) => {
 test('shows network error when request is aborted and preserves form values', async ({ page }) => {
   await page.route(`**${ORDER_PATH}`, (route) => route.abort('failed'));
 
-  await page.goto('/week8');
+  await page.goto('/week8', { waitUntil: 'networkidle' });
   await page.getByLabel('สินค้า').selectOption('notebook');
   await page.getByLabel('จำนวน').fill('3');
   await page.getByRole('button', { name: 'ส่งคำสั่งซื้อ' }).click();
